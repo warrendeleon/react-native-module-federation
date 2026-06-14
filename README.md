@@ -9,6 +9,7 @@ Each post has a matching git tag holding that post's finished state, so you can 
 | Tag | Post | What it builds |
 |---|---|---|
 | `post-02-first-remote` | Your first federated remote | A host app that loads a screen from a separate remote app at runtime |
+| `post-03-shared-singleton` | The shared-singleton contract | react, react-native and the safe-area library shared as singletons, so one copy serves every app |
 
 `main` tracks the latest post. More tags land as the series grows.
 
@@ -27,7 +28,7 @@ Requirements: Node 22.13+ or 24.3+, Xcode with an iOS simulator, Ruby + Bundler,
 ```sh
 git clone https://github.com/warrendeleon/react-native-module-federation
 cd react-native-module-federation
-git checkout post-02-first-remote
+git checkout post-03-shared-singleton
 
 # install JS deps
 ( cd apps/list && npm install )
