@@ -25,7 +25,7 @@ apps/
 
 ## Quick start
 
-Requirements: Node 22.11+, Xcode with an iOS simulator, Ruby + Bundler, CocoaPods.
+Requirements: Node 22.13+ or 24.3+, Xcode with an iOS simulator, Ruby + Bundler, CocoaPods.
 
 ```sh
 git clone https://github.com/warrendeleon/react-native-module-federation
