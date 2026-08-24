@@ -68,9 +68,10 @@ export default Repack.defineRspackConfig(env => {
           // Both entries state `version` by hand, and nothing else in this file does. Rspack reads
           // the version out of the package it is sharing, but it cannot for a package resolved
           // through an `exports` map, and both of these have one. Leave it out and the provide is
-          // skipped without a word: this app quietly bundles its own copy instead of taking the
-          // host's, which is the duplicate-singleton problem from post 3 arriving with no error
-          // message at all.
+          // skipped with only a build warning that is easy to miss ("No version specified and
+          // unable to automatically determine one"): this app quietly bundles its own copy
+          // instead of taking the host's, which is the duplicate-singleton problem from post 3
+          // arriving with no runtime error at all.
           '@react-navigation/native': {
             singleton: true,
             version: navPkg.version,
