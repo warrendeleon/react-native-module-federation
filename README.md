@@ -31,12 +31,12 @@ packages/
 
 ## Quick start
 
-Requirements: Node 22.11+, Xcode with an iOS simulator, Ruby + Bundler, CocoaPods.
+Requirements: Node 22.13+ or 24.3+, Xcode with an iOS simulator, Ruby + Bundler, CocoaPods.
 
 ```sh
 git clone https://github.com/warrendeleon/react-native-module-federation
 cd react-native-module-federation
-git checkout post-06-shared-store
+git checkout post-08-client-state
 ```
 
 The apps install `@pokedex/contracts` from a local registry, so publish it before installing them. Leave the registry running in its own terminal:
@@ -44,8 +44,17 @@ The apps install `@pokedex/contracts` from a local registry, so publish it befor
 ```sh
 npx verdaccio                                    # :4873, stays up
 npm adduser --registry http://localhost:4873     # any username, password and email
-( cd packages/contracts && npm install && npm run build && npm publish )
-( cd packages/detail && npm install && npm run build && npm publish )
+npm config set @pokedex:registry http://localhost:4873/
+```
+
+That third line matters more than it looks. npm reads project config from the directory holding
+`package.json`, so the `.npmrc` at this repo's root is invisible to every `( cd packages/… && npm
+install )` below it, and `npm adduser` writes an auth token rather than a scope mapping. Without
+the scope set for your user, each `@pokedex` install goes to the public registry and 404s.
+
+```sh
+( cd packages/contracts && npm install && rm -rf dist && npm run build && npm publish )
+( cd packages/detail && npm install && rm -rf dist && npm run build && npm publish )
 ```
 
 Then the apps:
