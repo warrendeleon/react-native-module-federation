@@ -90,8 +90,9 @@ export default Repack.defineRspackConfig(env => {
             requiredVersion: pkg.dependencies['react-native-screens'],
           },
           // The state trio, swapped. @tanstack/react-query must be one instance so every side's
-          // hooks read the client this app put in context; zustand must be one instance so every
-          // side subscribes to the same store internals; @pokedex/contracts must be one instance so
+          // hooks read the client this app put in context; zustand must be one instance between the
+          // remotes, whose hooks subscribe to the same store internals (this app reads only
+          // zustand/vanilla, through the contract); @pokedex/contracts must be one instance so
           // every side imports the exact same queryClient and partyStore. Both new packages resolve
           // through an `exports` map, so they state `version` by hand for the same reason
           // @react-navigation/native does above.

@@ -34,7 +34,7 @@ packages/
 
 ## Quick start
 
-Requirements: Node 22.11+, Xcode with an iOS simulator, Ruby + Bundler, CocoaPods.
+Requirements: Node 22.13+ or 24.3+, Xcode with an iOS simulator, Ruby + Bundler, CocoaPods.
 
 ```sh
 git clone https://github.com/warrendeleon/react-native-module-federation
@@ -47,8 +47,27 @@ The apps install `@pokedex/contracts` from a local registry, so publish it befor
 ```sh
 npx verdaccio                                    # :4873, stays up
 npm adduser --registry http://localhost:4873     # any username, password and email
-( cd packages/contracts && npm install && npm run build && npm publish )
-( cd packages/detail && npm install && npm run build && npm publish )
+npm config set @pokedex:registry http://localhost:4873/
+```
+
+That third line matters more than it looks. npm reads project config from the directory holding
+`package.json`, so the `.npmrc` at this repo's root is invisible to every `( cd packages/… && npm
+install )` below it, and `npm adduser` writes an auth token rather than a scope mapping. Without
+the scope set for your user, each `@pokedex` install goes to the public registry and 404s.
+
+`packages/detail` on this tag still develops against `@pokedex/contracts` 3.1.3, the version post 8 published, so publish that one first, from a worktree at that tag. If you published it at post 8 on this registry already, skip this block:
+
+```sh
+git worktree add ../rnmf-post-08 post-08-client-state
+( cd ../rnmf-post-08/packages/contracts && npm install && npm run build && npm publish )
+git worktree remove --force ../rnmf-post-08
+```
+
+Then this tag's packages. Contracts here is 4.0.3, a major ahead of the 3.x versions the main line publishes next, so it goes out under its own dist-tag and `latest` stays on 3.1.3. npm 11 compares every later publish with the highest version on the registry, so from post 10 on the main line's contracts lines name `--tag latest`.
+
+```sh
+( cd packages/contracts && npm install && rm -rf dist && npm run build && npm publish --tag twin )
+( cd packages/detail && npm install && rm -rf dist && npm run build && npm publish )
 ```
 
 Then the apps:
