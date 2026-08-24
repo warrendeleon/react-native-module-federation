@@ -66,8 +66,8 @@ export function parsePokemonTypes(raw: unknown): Record<number, string[]> {
   return byId;
 }
 
-// --- A second protocol in the same api slice. An api has exactly one baseQuery, and this app's is
-// fetchBaseQuery on the REST base, so the GraphQL call does not come from a second baseQuery: it
+// --- A second protocol in the same api slice. An api has exactly one baseQuery, and the shared
+// api's is fetchBaseQuery on the REST base, so the GraphQL call does not come from a second baseQuery: it
 // comes from a queryFn, which RTK's docs describe as an inline baseQuery for one-off queries
 // against a different base URL. The endpoint injects into the same shared baseApi as the REST list
 // and provides the same tag, so one cache and one tag graph cover both protocols. ---

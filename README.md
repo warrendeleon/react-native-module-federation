@@ -14,6 +14,8 @@ Each post has a matching git tag holding that post's finished state, so you can 
 | `post-05-contracts` | The contract package | Each tab grows its own stack, the detail screen ships as a versioned package both stacks install, and a published contract types what they pass it |
 | `post-06-shared-store` | One shared store | The contract package exports one RTK Query instance; the host builds a store around it and the Pokédex domain injects its live PokéAPI endpoints into the one shared cache |
 | `post-08-client-state` | Client state across the seam | The party app injects its own slice into the shared store at runtime; the contract carries the one action that crosses; the detail view gains an optional Add button its consumers wire |
+| `post-09-tanstack-zustand` | [State stacks under federation](https://warrendeleon.com/blog/state-stacks-under-federation-react-native/?utm_source=github&utm_medium=readme&utm_campaign=module-federation-state-stacks) | A fork off the post-08 line rather than the next step on it, the same app rebuilt on TanStack Query and Zustand, so this tag never folds into `main` |
+| `post-10-two-backends` | [Two backends, one client?](https://warrendeleon.com/blog/rtk-query-vs-apollo-react-native/?utm_source=github&utm_medium=readme&utm_campaign=module-federation-rtk-query-apollo) | A GraphQL endpoint joins the REST one in the same api slice via queryFn; both provide the same tag, so the host's one Refresh press refetches both protocols |
 
 `main` tracks the latest post. More tags land as the series grows.
 
@@ -36,7 +38,7 @@ Requirements: Node 22.13+ or 24.3+, Xcode with an iOS simulator, Ruby + Bundler,
 ```sh
 git clone https://github.com/warrendeleon/react-native-module-federation
 cd react-native-module-federation
-git checkout post-08-client-state
+git checkout post-10-two-backends
 ```
 
 The apps install `@pokedex/contracts` from a local registry, so publish it before installing them. Leave the registry running in its own terminal:
@@ -53,7 +55,7 @@ install )` below it, and `npm adduser` writes an auth token rather than a scope 
 the scope set for your user, each `@pokedex` install goes to the public registry and 404s.
 
 ```sh
-( cd packages/contracts && npm install && rm -rf dist && npm run build && npm publish )
+( cd packages/contracts && npm install && rm -rf dist && npm run build && npm publish --tag latest )
 ( cd packages/detail && npm install && rm -rf dist && npm run build && npm publish )
 ```
 
