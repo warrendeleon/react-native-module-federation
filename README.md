@@ -30,7 +30,7 @@ packages/
 
 ## Quick start
 
-Requirements: Node 22.11+, Xcode with an iOS simulator, Ruby + Bundler, CocoaPods.
+Requirements: Node 22.13+ or 24.3+, Xcode with an iOS simulator, Ruby + Bundler, CocoaPods.
 
 ```sh
 git clone https://github.com/warrendeleon/react-native-module-federation
@@ -43,8 +43,28 @@ The apps install `@pokedex/contracts` from a local registry, so publish it befor
 ```sh
 npx verdaccio                                    # :4873, stays up
 npm adduser --registry http://localhost:4873     # any username, password and email
-( cd packages/contracts && npm install && npm run build && npm publish )
-( cd packages/detail && npm install && npm run build && npm publish )
+npm config set @pokedex:registry http://localhost:4873/
+```
+
+That third line matters more than it looks. npm reads project config from the directory holding
+`package.json`, so the `.npmrc` at this repo's root is invisible to every `( cd packages/… && npm
+install )` below it, and `npm adduser` writes an auth token rather than a scope mapping. Without
+the scope set for your user, each `@pokedex` install goes to the public registry and 404s.
+
+The party app on this tag still installs version 1.0.0 of both packages, the versions post 5 published, so publish those first, from a worktree at that tag. If you published them at post 5 on this registry already, skip this block:
+
+```sh
+git worktree add ../rnmf-post-05 post-05-contracts
+( cd ../rnmf-post-05/packages/contracts && npm install && npm run build && npm publish )
+( cd ../rnmf-post-05/packages/detail && npm install && npm run build && npm publish )
+git worktree remove --force ../rnmf-post-05
+```
+
+Then this tag's packages:
+
+```sh
+( cd packages/contracts && npm install && rm -rf dist && npm run build && npm publish )
+( cd packages/detail && npm install && rm -rf dist && npm run build && npm publish )
 ```
 
 Then the apps:

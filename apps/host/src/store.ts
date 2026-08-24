@@ -8,8 +8,8 @@ import { baseApi } from '@pokedex/contracts';
 export const store = configureStore({
   reducer: combineSlices(baseApi),
   // baseApi.middleware runs the cache lifecycle: fetching, request deduplication, tag invalidation,
-  // and cache eviction. Leave it off the store and injected endpoints still register, but nothing
-  // ever fetches.
+  // and cache eviction. Leave it off the store and the first query hook throws in development;
+  // injected endpoints still register.
   middleware: getDefaultMiddleware => getDefaultMiddleware().concat(baseApi.middleware),
 });
 
