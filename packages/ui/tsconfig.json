@@ -13,7 +13,7 @@
     "isolatedModules": true,
     "resolveJsonModule": true,
     "allowSyntheticDefaultImports": true,
-    "types": ["react-native", "nativewind/types"]
+    "types": ["react-native", "nativewind/types", "jest"]
   },
   "include": ["src/**/*"],
   "exclude": ["lib", "node_modules"]
