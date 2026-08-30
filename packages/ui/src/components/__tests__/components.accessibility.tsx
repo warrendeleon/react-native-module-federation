@@ -304,7 +304,14 @@ describe('WCAG 2.5.5 Target Size — the controls that size themselves from a cl
 
   test("the card's remove badge reaches 44 with its hitSlop", () => {
     const src = sized('pokemon-card.tsx');
-    const painted = (readOne(src, /\bh-(\d+) w-\d+ items-center justify-center rounded-full bg-red/, "the badge's size class") / 4) * REM;
+    // The badge is measured by the smaller side, which is the one that limits the touch target.
+    const painted =
+      (Math.min(
+        readOne(src, /\bh-(\d+) w-\d+ items-center justify-center rounded-full bg-red/, "the badge's height class"),
+        readOne(src, /\bh-\d+ w-(\d+) items-center justify-center rounded-full bg-red/, "the badge's width class"),
+      ) /
+        4) *
+      REM;
     expect(painted + slopOf(src) * 2).toBeGreaterThanOrEqual(44);
   });
 

@@ -17,6 +17,7 @@ import type { ListParamList } from './routes';
 
 import { useGetPokemonListQuery } from './listApi';
 import { useGetPokemonTypesQuery } from './typesApi';
+import { useAnnounceOnIOS } from './announceOnIOS';
 
 // The data no longer lives here. useGetPokemonListQuery reads the shared cache in the host's store,
 // filled by the endpoint this remote injected into the one baseApi. The chrome moved the other way:
@@ -78,6 +79,8 @@ export default function PokedexScreen() {
     (id: number) => navigation.navigate('PokemonDetail', { id }),
     [navigation],
   );
+  // On Android only, the counter's live region is read; from here, iOS hears the change.
+  useAnnounceOnIOS(`My Party, ${partyCount} of ${MAX_PARTY}`);
 
   if (isLoading) {
     return (

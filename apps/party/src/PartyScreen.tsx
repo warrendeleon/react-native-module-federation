@@ -8,6 +8,7 @@ import { MAX_PARTY, partyStateReady, type PartyMember, type PartySliceShape } fr
 import { Box, EmptySlot, PokemonCard, ScreenContainer, Text, toast } from '@pokedex/ui';
 import { remove } from './partySlice';
 import type { PartyParamList } from './routes';
+import { useAnnounceOnIOS } from './announceOnIOS';
 
 // The owner reads its own state through the same tolerant shape foreign modules use — even the
 // owner's first render can beat the first action into the store, so the slice key may still be
@@ -85,6 +86,9 @@ export default function PartyScreen() {
   useEffect(() => {
     dispatch(partyStateReady());
   }, [dispatch]);
+
+  // On Android only, the counter's live region is read; from here, iOS hears the change.
+  useAnnounceOnIOS(`Your team, ${members.length} of ${MAX_PARTY}`);
 
   // Six slots: the first `members.length` filled, the rest dashed placeholders.
   const slots = Array.from({ length: MAX_PARTY }, (_, i) => members[i]);
