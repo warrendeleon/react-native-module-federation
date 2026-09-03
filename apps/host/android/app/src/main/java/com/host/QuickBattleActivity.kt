@@ -81,7 +81,7 @@ class QuickBattleActivity : ComponentActivity() {
     }
   }
 
-  // RESULT_OK with the JSON extra is what ShellNavigationModule's ActivityEventListener reads.
+  // The JSON extra is what ShellNavigationModule's ActivityEventListener reads.
   // A system back never reaches this method, and does not need to: the Activity finishes with no
   // result, and the listener reads a null Intent as an empty object.
   private fun deliverResult(resultJson: String) {

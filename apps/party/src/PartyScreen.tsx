@@ -108,13 +108,13 @@ export default function PartyScreen() {
   //
   // The await is the point. It does not return until the native flow has finished, and what comes
   // back lands in this app's own state through this app's own action — the round trip starts and
-  // ends inside the party, so nothing about the battle needs to cross the contract.
+  // ends inside the party, so none of the battle's state needs to cross the contract.
   const [battleInFlight, setBattleInFlight] = React.useState(false);
   const onQuickBattle = React.useCallback(async () => {
     if (battleInFlight) return;
     setBattleInFlight(true);
     try {
-      // The theme is read at the moment of the call, from the same NativeWind observable every
+      // The theme is the one the last render read, from the same NativeWind observable every
       // dark: class in the federation subscribes to. It is sent rather than observed because the
       // native screen has no way to subscribe: a toggle while the battle is open will not reach it.
       const result = (await shellNavigate('QuickBattle', {

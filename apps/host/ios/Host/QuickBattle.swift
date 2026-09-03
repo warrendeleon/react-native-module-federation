@@ -52,9 +52,9 @@ private struct Contestant: Identifiable {
     let contestants = Self.decodeMembers(paramsJson)
     let isDark = Self.decodeScheme(paramsJson)
 
-    // Every path below funnels into this, and it settles at most once. The battle's own exits
-    // race the two safety nets further down, and whichever lands first wins; the rest become
-    // no-ops instead of double settles.
+    // Every path past the guard below funnels into this, and it settles at most once. The
+    // battle's own exits race the two safety nets further down, and whichever lands first wins;
+    // the rest become no-ops instead of double settles.
     var settled = false
     let settle: (String) -> Void = { resultJson in
       guard !settled else { return }
@@ -84,7 +84,7 @@ private struct Contestant: Identifiable {
       let controller = QuickBattleHostingController(rootView: view)
       controller.modalPresentationStyle = .pageSheet
       // Exit only through the screen's own controls. An interactive swipe-to-dismiss would tear
-      // the sheet away without reaching the settle above, leaving the promise pending.
+      // the sheet away without reaching the settle above, and net one below would answer "{}".
       controller.isModalInPresentation = true
       // Safety net one: the sheet leaving the screen by any route the buttons did not take —
       // an ancestor being torn down is enough. A resultless settle beats a pending promise.

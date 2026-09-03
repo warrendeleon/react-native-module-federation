@@ -19,7 +19,7 @@ import com.host.specs.NativeShellNavigationModuleSpec
 class ShellNavigationModule(reactContext: ReactApplicationContext) :
   NativeShellNavigationModuleSpec(reactContext) {
 
-  // Held from the moment the Activity is launched until it returns. One at a time, which is the
+  // Held from the moment openNative accepts a call until it settles. One at a time, which is the
   // counterpart of the iOS presenter's isPresenting flag. Both fields are touched from the
   // native-modules thread (openNative, invalidate) and the UI thread (the launch block, the
   // result listener), so every mutation sits inside synchronized(this).

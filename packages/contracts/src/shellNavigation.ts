@@ -1,10 +1,10 @@
 import type { PartyMember } from './party';
 
 // --- The shell's routing surface, and the whole of what a remote knows about native. A remote
-// imports `shellNavigate` and nothing else: no TurboModule, no native types, no idea whether the
+// imports `shellNavigate` and nothing native: no TurboModule, no native types, no idea whether the
 // destination it names is another micro-app or a fully native screen. The host owns the table that
-// decides, so migrating a native flow to React Native later is one row edit here and no change in
-// any remote. ---
+// decides, so migrating a native flow to React Native later changes this table and the host's
+// handler, and no remote. ---
 
 export type RouteEntry =
   /** Hands off to native: the host calls openNative, a native screen presents, and the promise
@@ -50,9 +50,9 @@ export type ShellNavigateFn = (
 
 // --- The slot the host fills and every remote reads. It is a globalThis key rather than a React
 // context because this package is bundled into the host AND into each remote: a context created
-// here would be a different object in every bundle, so a remote's useContext would never find the
-// host's provider. The module identity that posts 3 and 6 made a singleton for is exactly what is
-// missing at this seam, and globalThis is the one slot all three bundles genuinely share. ---
+// here is one object only while every bundle resolves the host's copy, as the shared singleton
+// arranges today, and globalThis is the one slot all three bundles share whichever copy they
+// load. ---
 const GLOBAL_KEY = '__POKEDEX_SHELL_NAVIGATE__';
 
 export function registerShellNavigateHandler(fn: ShellNavigateFn): void {
