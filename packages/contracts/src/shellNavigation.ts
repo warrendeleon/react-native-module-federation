@@ -40,7 +40,8 @@ export interface QuickBattleResult {
   winnerUid?: string;
 }
 
-/** Native resolves with an object, or with nothing when the flow ended without a result. */
+/** The object native resolved with, empty when the flow ended without a result; undefined when the
+ *  call failed or resolved nothing usable. */
 export type ShellNavigateResult = Record<string, unknown> | undefined;
 
 export type ShellNavigateFn = (
