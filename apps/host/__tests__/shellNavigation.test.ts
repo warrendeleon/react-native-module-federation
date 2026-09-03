@@ -5,9 +5,15 @@ import { shellNavigateHandler } from '../src/shell/shellNavigation';
 // The native module is required lazily inside the handler, so the mock has to sit on the module
 // path, not on an import. Each test decides what openNative resolves with.
 const mockOpenNative = jest.fn<Promise<string>, [string, string]>();
+// Set by a test to stand for a binary built without the native half, where the spec module's
+// getEnforcing throws as the handler requires it.
+let mockNativeMissing = false;
 jest.mock('../specs/NativeShellNavigationModule', () => ({
   __esModule: true,
   get default() {
+    if (mockNativeMissing) {
+      throw new Error("TurboModuleRegistry.getEnforcing(...): 'ShellNavigationModule' could not be found.");
+    }
     return { openNative: mockOpenNative };
   },
 }));
@@ -75,6 +81,40 @@ describe('the host handler', () => {
     const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
     await expect(shellNavigateHandler('QuickBattle', {})).resolves.toBeUndefined();
     expect(warn).toHaveBeenCalledWith('[shellNavigate] unparseable native result for QuickBattle');
+    warn.mockRestore();
+  });
+});
+
+// --- Where the lazy require's throw lands. A binary without the native half throws as the handler
+// requires the spec module, and a native flow can reject; either way one button fails with a
+// warning, and the remote's await resolves rather than rejecting into code that never expected it. ---
+describe('the native call failing', () => {
+  beforeEach(() => mockOpenNative.mockReset());
+  afterEach(() => {
+    mockNativeMissing = false;
+    mockOpenNative.mockReset();
+  });
+
+  it('warns and resolves undefined when the binary has no native half', async () => {
+    mockNativeMissing = true;
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+    await expect(shellNavigateHandler('QuickBattle', { members: [] })).resolves.toBeUndefined();
+    expect(mockOpenNative).not.toHaveBeenCalled();
+    expect(warn).toHaveBeenCalledWith(
+      '[shellNavigate] native call failed for QuickBattle',
+      expect.objectContaining({ message: expect.stringContaining('could not be found') }),
+    );
+    warn.mockRestore();
+  });
+
+  it('warns and resolves undefined when the native flow rejects', async () => {
+    mockOpenNative.mockRejectedValue(new Error('activity not found'));
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+    await expect(shellNavigateHandler('QuickBattle', {})).resolves.toBeUndefined();
+    expect(warn).toHaveBeenCalledWith(
+      '[shellNavigate] native call failed for QuickBattle',
+      expect.objectContaining({ message: 'activity not found' }),
+    );
     warn.mockRestore();
   });
 });

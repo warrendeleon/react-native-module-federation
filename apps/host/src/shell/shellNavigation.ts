@@ -23,7 +23,15 @@ export const shellNavigateHandler: ShellNavigateFn = async (destination, params)
     return undefined;
   }
 
-  const resultJson = await nativeModule().openNative(entry.nativeId, JSON.stringify(params ?? {}));
+  let resultJson: string;
+  try {
+    resultJson = await nativeModule().openNative(entry.nativeId, JSON.stringify(params ?? {}));
+  } catch (error) {
+    // When the binary has no native half, the lazy require's throw lands here, and so does a native
+    // flow that rejects; warn and resolve, so one button fails and the remote's await does not.
+    console.warn(`[shellNavigate] native call failed for ${destination}`, error);
+    return undefined;
+  }
   if (!resultJson) {
     return undefined;
   }
