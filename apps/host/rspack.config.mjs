@@ -21,8 +21,6 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 // The navigation libraries join them in this post. Post 4 kept them out on the grounds that no
 // remote imported them; both remotes now do, so the same rule points the other way. The share map
 // is not a list of the host's dependencies — it is a record of what more than one party imports.
-//
-// detailApp is deliberately absent from `remotes` below. The host never loads it.
 
 // --- Where the remotes are served from. Set MF_CDN_BASE and every remote URL below points at the
 // content delivery network instead of the dev servers; leave it unset and nothing changes. The
@@ -126,8 +124,9 @@ export default Repack.defineRspackConfig(env => {
             // `version` is stated by hand here and nowhere else in this file. Rspack normally reads
             // the version out of the package it is sharing, but it cannot for a package resolved
             // through an `exports` map, and React Navigation has one. Without it the bundler
-            // silently skips the provide: nothing lands in the share scope, and the app dies at
-            // launch on RUNTIME-006.
+            // skips the provide with only a build warning that is easy to miss ("No version
+            // specified and unable to automatically determine one"): nothing lands in the share
+            // scope, and the app dies at launch on RUNTIME-006.
             version: navPkg.version,
             requiredVersion: pkg.dependencies['@react-navigation/native'],
           },

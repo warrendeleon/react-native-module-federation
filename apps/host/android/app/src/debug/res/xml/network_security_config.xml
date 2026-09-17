@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Debug builds only; this file replaces the one in src/main for the debug variant. The main
+     config permits plain http to the loopback addresses alone, which is right for a release build,
+     but with a config present Android stops reading usesCleartextTraffic, so a debug build would
+     lose the cleartext React Native gives it, and a physical device could no longer reach the dev
+     server on the development machine's local network address. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>
