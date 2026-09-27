@@ -7,6 +7,7 @@ import {
 } from '@module-federation/runtime';
 
 import { evaluateRemoteModule, guardHandledRemoteLoadErrors } from './federationErrors';
+import { manifestGuard } from './manifestGuard';
 import {
   type FederationMode,
   parseVersionMap,
@@ -79,11 +80,13 @@ export interface FederationStatus {
   versions: Record<string, string>;
 }
 
-let status: FederationStatus = {
-  mode: 'dev',
-  source: 'dev servers',
-  versions: {},
-};
+// A build that can resolve versions starts unresolved, so the resolver refuses a remote asked
+// for before the launch has resolved rather than leaving it to Re.Pack's unverified one. Only a
+// development build with no CDN starts in dev mode.
+let status: FederationStatus =
+  CDN_CONFIGURED || !__DEV__
+    ? { mode: 'unresolved', source: 'not resolved yet', versions: {}, }
+    : { mode: 'dev', source: 'dev servers', versions: {}, };
 
 // The in-flight (or finished) initialisation. Held as a promise rather than a boolean, so that a
 // second caller arriving while the probe is still in the air waits for the same answer instead of
@@ -149,6 +152,10 @@ const evaluationWindow: ModuleFederationRuntimePlugin = {
   },
 };
 registerPlugins([evaluationWindow]);
+
+// --- The manifest is the one file the federation reads that nothing signs; manifestGuard.ts
+// refuses the one field of it that would run as code. ---
+registerPlugins([manifestGuard]);
 
 // --- Fetch and read the version map for this app version. Returns null for every kind of
 // failure, because the caller treats them all the same way: an unreachable CDN, a 404 for an app

@@ -149,6 +149,15 @@ dependencies {
     }
 }
 
+// --- The bundle task reads rspack.config.mjs, but Gradle does not know that, so an edit to the
+// config alone leaves the release bundle UP-TO-DATE and the old one ships. Declaring the file as
+// an input makes the edit rebuild it. ---
+tasks.configureEach {
+    if (name.startsWith("createBundle") && name.endsWith("JsAndAssets")) {
+        inputs.file("../../rspack.config.mjs")
+    }
+}
+
 // --- MF_CDN_BASE and MF_APP_VERSION are read by rspack.config.mjs when the bundle task runs, and
 // Gradle cannot see that: an environment variable is not one of the task's declared inputs, so a
 // build where only the value changed leaves createBundleReleaseJsAndAssets UP-TO-DATE and ships

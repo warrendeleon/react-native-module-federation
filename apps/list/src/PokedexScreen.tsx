@@ -87,7 +87,7 @@ export default function PokedexScreen() {
     [navigation],
   );
   // On Android only, the counter's live region is read; from here, iOS hears the change.
-  useAnnounceOnIOS(`My Party, ${partyCount} of ${MAX_PARTY}`);
+  useAnnounceOnIOS(`${partyFull ? 'Party full' : 'My Party'}, ${partyCount} of ${MAX_PARTY}`);
 
   if (isLoading) {
     return (
