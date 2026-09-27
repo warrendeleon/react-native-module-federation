@@ -9,7 +9,7 @@ module.exports = {
   // federated state module has no resolvable source under Jest either; its mock repeats the real
   // module's side effect (reducer injection) so boot readiness is testable.
   // The Re.Pack client and Module Federation runtime entries exist because Re.Pack's ScriptManager
-  // and Module Federation's registerRemotes both reach into a bundler runtime that a Jest process
+  // and the Module Federation runtime both reach into a bundler runtime that a Jest process
   // does not have, and the host touches both at module scope, so the resolver is in place before
   // any federated import can fire. Their stand-ins record what was asked of them.
   moduleNameMapper: {

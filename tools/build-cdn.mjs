@@ -80,7 +80,7 @@ const platforms = platformArg ? [platformArg] : ALL_PLATFORMS;
 
 // --- A map naming a version the CDN does not hold is the failure the post demonstrates by hand,
 // and it is worth catching here rather than at a user's launch. Checked before anything is built,
-// so a typo costs a second instead of two bundle runs. ---
+// so a typo costs a second instead of every bundle run. ---
 const unknownRemotes = Object.keys(REMOTE_VERSIONS).filter(remote => !REMOTE_APPS[remote]);
 if (unknownRemotes.length > 0) {
   console.error(
