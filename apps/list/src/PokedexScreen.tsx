@@ -137,7 +137,7 @@ export default function PokedexScreen() {
             </Box>
             {/* The count changes when the user adds a member from a screen away, without focus
                 moving here. A sighted user sees the number tick; a screen-reader user is told
-                nothing unless this is a live region (SC 4.1.3). The label spells the ratio out,
+                nothing unless the change is announced (SC 4.1.3). The label spells the ratio out,
                 because "3/6" is read as "three slash six" or as a date, depending on the reader.
                 At six it reads the full state too, which is the word a colour alone cannot say. */}
             <Box

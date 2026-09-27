@@ -167,7 +167,7 @@ async function fetchVersionMap(): Promise<Record<string, string> | null> {
   try {
     const response = await fetch(versionMapUrl(CDN_BASE, Platform.OS, APP_VERSION), {
       signal: controller.signal,
-      // The map is the one file on the CDN that must never be served from a cache: it is the
+      // The map is the one file on the CDN that must never be served stale: it is the
       // record of what is current, and a stale copy is a silently undone deploy. Every other file
       // the app fetches carries its version in the URL and can be cached forever.
       headers: { 'cache-control': 'no-cache' },
@@ -229,7 +229,7 @@ async function resolveFederation(): Promise<FederationStatus> {
   if (!versions) {
     // Worded to cover every way this fails, because the banner is a claim the app makes about
     // itself: a map that was served and refused is not an unreachable one, and the log line
-    // beside it already says which of the two happened.
+    // beside it says which of the two happened, except for a body that is not JSON at all.
     status = { mode: 'unresolved', source: 'no usable version map', versions: {} };
     return status;
   }

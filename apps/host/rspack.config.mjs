@@ -42,10 +42,10 @@ const CDN_BASE = (process.env.MF_CDN_BASE || '').replace(/\/+$/, '');
 
 // --- This binary's own version, the question it asks the CDN at launch. The CDN answers with the
 // remote versions this binary is allowed to run, which is how a two-year-old install keeps
-// working: it keeps being handed the versions it shipped against. A real app reads this from the
+// working: it keeps being handed the versions its map names. A real app reads this from the
 // version it was released under; here it is a variable, so one checkout can produce two binaries
 // that ask different questions:
-//   MF_APP_VERSION=1.0.0 npm run ios -- --mode Release
+//   MF_CDN_BASE=http://localhost:8000 MF_APP_VERSION=1.0.0 npm run ios -- --mode Release
 const APP_VERSION = process.env.MF_APP_VERSION || '1.0.0';
 
 const DEV_REMOTES = {

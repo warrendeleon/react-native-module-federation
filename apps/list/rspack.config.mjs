@@ -42,8 +42,8 @@ export default Repack.defineRspackConfig(env => {
       ...Repack.getResolveOptions({ enablePackageExports: true }),
     },
     output: {
-      // A production build writes the tree the CDN serves, laid out as the URL path it is served
-      // at: cdn/<platform>/listApp/<version>/. The version segment is what lets one CDN hold
+      // A production build writes the tree the CDN serves to cdn/, laid out as the URL path it is
+      // served at: <platform>/listApp/<version>/. The version segment is what lets one CDN hold
       // several releases of this remote at once, each at its own URL. A development build keeps
       // writing to build/, where the dev server reads it from, and carries no version: there is
       // only ever one build there, and it is whatever was saved last.

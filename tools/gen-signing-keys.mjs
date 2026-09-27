@@ -68,7 +68,7 @@ if (existsSync(privatePath)) {
 }
 
 // --- Put the public half where the app reads it. The two platforms take the key in two shapes:
-// iOS parses PEM, so it gets the file verbatim; Android strips the header, the footer and the line
+// iOS parses PEM, so it gets the full PEM; Android strips the header, the footer and the line
 // breaks before it decodes, so it is given the base64 body alone, on one line. ---
 // Line endings are normalised before either shape is built, so a public key that has been through
 // a tool or an editor that writes CRLF embeds exactly the values one saved with LF does. It still

@@ -46,7 +46,7 @@ const REMOTE_VERSIONS = {
 };
 
 // --- What each released app version may load. The host asks for its own entry by name at every
-// launch, so an old binary keeps being handed the versions it was built against, however far the
+// launch, so an old binary keeps being handed the versions its own entry names, however far the
 // newest release has moved on. An entry is retired when nobody is left on that app version, the
 // same way an old API endpoint is.
 //
