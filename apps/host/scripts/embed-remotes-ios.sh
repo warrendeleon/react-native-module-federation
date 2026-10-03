@@ -8,8 +8,8 @@
 # chunks with the same file name, and a flat copy would let one overwrite the other.
 #
 # It runs in every configuration. A Debug build loads the host's own bundle over http, so it cannot
-# read the copy, and there the copy only costs the time it takes. Its remotes come from the dev
-# servers when no CDN is configured, or from the CDN when one is.
+# read the copy: it costs the time it takes and adds the bundles and manifests to the Debug app.
+# Its remotes come from the dev servers when no CDN is configured, or from the CDN when one is.
 #
 # With embed-root missing it removes any copy an earlier build left behind, prints a warning and
 # exits 0, and the build succeeds with nothing embedded. That is the trap: run
@@ -30,7 +30,7 @@ if [ ! -d "$SOURCE" ]; then
 fi
 
 mkdir -p "$DEST"
-# --delete keeps the app to exactly what embed-root holds, so a version an earlier build embedded
-# does not linger. The bytes are copied as they are: each bundle is signed over them.
+# --delete keeps the bundles and manifests to what embed-root holds, so a version an earlier build
+# embedded does not linger. The bytes are copied as they are: each bundle is signed over them.
 rsync -a --delete --include='*/' --include='*.bundle' --include='mf-manifest.json' --exclude='*' "$SOURCE/" "$DEST/"
 echo "embedded $(find "$DEST" -name '*.bundle' | wc -l | tr -d ' ') remote bundles and $(find "$DEST" -name 'mf-manifest.json' | wc -l | tr -d ' ') manifests into $DEST"
