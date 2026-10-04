@@ -145,3 +145,57 @@ test('a malformed map is refused on its shape and never reaches the verifier', (
   expect(verifier).not.toHaveBeenCalled();
   verifier.mockRestore();
 });
+
+// --- Refusals the shape checks cannot make: the signature is a non-empty string, so only the
+// verifier can say it is wrong. Each one is refused with the same reason, and none throws. ---
+const changed = (sig: string, at: number) => {
+  const bytes = Buffer.from(sig, 'base64');
+  bytes[at] = (bytes[at] + 1) % 256;
+  return bytes.toString('base64');
+};
+
+test.each([
+  ['one changed byte in R', (sig: string) => changed(sig, 10)],
+  ['one changed byte in S', (sig: string) => changed(sig, 40)],
+  ['a signature cut to 63 bytes', (sig: string) => Buffer.from(sig, 'base64').subarray(0, 63).toString('base64')],
+  ['a signature with its last characters cut', (sig: string) => sig.slice(0, -4)],
+  ['a signature that is not base64', () => '!!!!'],
+])('refuses %s, without throwing', (_case, tamper) => {
+  const map = signed(5, VERSIONS);
+  const raw = { ...map, sig: tamper(map.sig) };
+  expect(() => verify(raw)).not.toThrow();
+  expect(verify(raw)).toEqual({ ok: false, reason: 'signature does not verify' });
+});
+
+// A second encoding of the same signature: S + L verifies under the curve equation, and is
+// refused because S is not reduced. Accepting it would let anyone mint a different signature
+// for a map that was signed.
+test('refuses a signature whose S is not reduced (S + L)', () => {
+  const map = signed(5, VERSIONS);
+  const bytes = Buffer.from(map.sig, 'base64');
+  // S is the signature's second half, little-endian; L is the order of the curve's base point.
+  const L = 2n ** 252n + 27742317777372353535851937790883648493n;
+  let s = 0n;
+  for (let i = 31; i >= 0; i--) {
+    s = s * 256n + BigInt(bytes[32 + i]);
+  }
+  let unreduced = s + L;
+  expect(unreduced < 2n ** 256n).toBe(true);
+  for (let i = 0; i < 32; i++) {
+    bytes[32 + i] = Number(unreduced % 256n);
+    unreduced /= 256n;
+  }
+  expect(verify({ ...map, sig: bytes.toString('base64') })).toEqual({
+    ok: false,
+    reason: 'signature does not verify',
+  });
+});
+
+// A binary built before its key was generated embeds an empty key. It refuses every map, so the
+// launch runs from the copies instead of trusting a map nothing can check.
+test('refuses every map when the embedded key is empty, without throwing', () => {
+  expect(verifyVersionMap(signed(5, VERSIONS), '', THIS_APP, 0)).toEqual({
+    ok: false,
+    reason: 'signature does not verify',
+  });
+});

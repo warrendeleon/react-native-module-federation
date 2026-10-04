@@ -234,8 +234,10 @@ function readHighestAcceptedSeq(): number {
   try {
     return storage.getNumber(VERSION_MAP_SEQ_KEY) ?? 0;
   } catch (error) {
+    // Fails closed. A counter that cannot be read cannot rule out an older map served again, so
+    // every map counts as older than one already accepted, and the launch runs from the copies.
     console.warn('[federation] the release counter could not be read', error);
-    return 0;
+    return Number.MAX_SAFE_INTEGER;
   }
 }
 

@@ -746,9 +746,11 @@ describe('believing the map', () => {
     expect(device.getNumber('mf.versionMap.seq')).toBeUndefined();
   });
 
-  // The device's storage is read behind a guard: a store that throws counts as a device that
-  // remembers nothing, and the launch goes on rather than refusing every remote.
-  test('a storage that throws is treated as remembering nothing, and the launch goes on', async () => {
+  // Behind guards, the device's storage is read, and the counter's fails closed: a device that
+  // cannot read the counter cannot tell an older map served again from a new one, so it refuses the
+  // map and runs from its copies, as it does for any map older than the last one accepted. The
+  // launch still goes on, and nothing else that touches the broken storage throws.
+  test('a storage that throws refuses the map and runs from the copies, and the launch goes on', async () => {
     const broken: Device = {
       getString: () => {
         throw new Error('storage unavailable');
@@ -762,17 +764,19 @@ describe('believing the map', () => {
       remove: () => false,
       contains: () => false,
     };
-    respondWith(signed(VERSIONS, 2));
+    respondWith(signed(VERSIONS, 1));
     const federation = loadFederation(CDN_BASE, '2.0.0', { ...RELEASE_WITH_COPIES, device: broken });
     const status = await federation.initializeFederation();
-    expect(status.mode).toBe('cdn');
-    expect(status.rolledBack).toEqual([]);
-    federation.fallBackAndReload('listApp');
-    federation.markRemoteLoadSuccess('partyApp');
+    expect(status.mode).toBe('bundled');
     expect(console.warn).toHaveBeenCalledWith(
-      '[federation] the release counter could not be written',
+      '[federation] the release counter could not be read',
       expect.any(Error),
     );
+    expect(console.warn).toHaveBeenCalledWith(
+      '[federation] version map refused: release counter is older than the last one accepted',
+    );
+    expect(() => federation.fallBackAndReload('listApp')).not.toThrow();
+    expect(() => federation.markRemoteLoadSuccess('partyApp')).not.toThrow();
   });
 
   // The signature covers every remote the map names, this binary's or not; the host reads out its
