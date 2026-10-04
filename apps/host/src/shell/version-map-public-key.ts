@@ -6,7 +6,7 @@
 //
 // It can only verify, never sign, so it is safe to compile into every binary. Regenerating it for
 // an app that is already installed is not safe: a map signed by a new key does not verify against
-// the key those installs carry, and they treat every map as untrusted from then on.
+// the key those installs carry, and they treat every map signed by the new key as untrusted.
 // ---
 
 export const VERSION_MAP_PUBLIC_KEY = '';
